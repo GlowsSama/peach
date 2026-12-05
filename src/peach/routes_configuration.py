@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import replace
 from collections import deque
 import hashlib
+import hmac
 import ipaddress
 import os
 import shutil
@@ -1636,7 +1637,7 @@ def save_access(request: Request, body: dict[str, Any] = Body(default_factory=di
                 raise HTTPException(409, message_fields("api.configuration.accessChanged"))
             if policy["mode"] == "locked":
                 raise HTTPException(409, message_fields("api.configuration.accessUnreadable"))
-            if policy["mode"] == "password" and not access.verify(policy, body.get("current_password", "")):
+            if policy["mode"] == "password" and not _current_access_proof(request, policy, body.get("current_password", "")):
                 raise HTTPException(400, _field_error("api.configuration.currentPasswordWrong", "current_password"))
             policy = access.save(path, password if body["action"] == "set" else "")
     except Timeout:
@@ -1655,6 +1656,14 @@ def save_access(request: Request, body: dict[str, Any] = Body(default_factory=di
     if policy["mode"] == "password":
         set_auth_cookie(response, request, login=True)
     return response
+
+
+def _current_access_proof(request: Request, policy: dict, supplied: str) -> bool:
+    """当前密码也可填访问口令：忘了密码时，在运行 Peach 的电脑上查看或更换口令就能重设。"""
+    token = request.app.state.settings.token
+    if token and hmac.compare_digest(supplied.encode(), token.encode()):
+        return True
+    return access.verify(policy, supplied)
 
 
 @router.post("/api/configuration/access/first")

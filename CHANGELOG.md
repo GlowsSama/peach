@@ -18,6 +18,7 @@ Entries are written for users to scan: one sentence each, saying where something
 
 ### Added / 新增
 
+- **Settings**: Forgot the access password? Sign in with the access token, then use it as the current password to set a new one (#1019). / **配置**：忘记访问密码时可用访问口令登录，再以口令代替当前密码设置新密码（#1019）。
 - **Settings**: Send magnets to Transmission or aria2, track them through library import, and keep the files available for seeding. First-time setup can fill in connection and folder settings from a local BT client (#556). / **配置**：可将磁力交给 Transmission 或 aria2，完成后自动入库并保留做种文件。首次设置会从同机 BT 客户端读取连接地址和保存目录（#556）。
 - **Settings**: Connect the userscript from Peach to look up your library, then choose a cloud or local download destination independently (#1010). / **配置**：在 Peach 中连接此浏览器即可查询馆藏，可单独选择网盘或本地下载渠道（#1010）。
 - **Updates**: macOS can download updates in the background and wait for confirmation and saved tasks before installing (#1013). / **更新**：macOS 可在后台下载更新，确认安装并等任务保存后才重启（#1013）。

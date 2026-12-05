@@ -296,6 +296,7 @@
   "accessPassword": {
     "confirm": "确认访问密码",
     "current": "当前访问密码",
+    "currentHelp": "忘记了可以填访问口令，在下方「访问口令」更换后即可复制。",
     "disableWarning": "保存后，能连接到 Peach 的设备将直接访问馆藏。",
     "enterCurrent": "请输入当前访问密码",
     "legacyHelp": "当前使用系统生成的访问口令。改设自己的密码，或关闭登录要求。",

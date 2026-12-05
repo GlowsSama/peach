@@ -2,7 +2,7 @@
 (function() {
 	try {
 		var e = typeof globalThis < "u" ? globalThis : typeof window < "u" ? window : typeof global < "u" ? global : typeof self < "u" ? self : {}, t = new e.Error().stack;
-		t && (e._sentryDebugIds = e._sentryDebugIds || {}, e._sentryDebugIds[t] = "1682cde2-630f-4980-97e1-11bc56327dcd", e._sentryDebugIdIdentifier = "sentry-dbid-1682cde2-630f-4980-97e1-11bc56327dcd");
+		t && (e._sentryDebugIds = e._sentryDebugIds || {}, e._sentryDebugIds[t] = "a7b08fcb-2ac1-4da1-8225-bdee490c0cc6", e._sentryDebugIdIdentifier = "sentry-dbid-a7b08fcb-2ac1-4da1-8225-bdee490c0cc6");
 	} catch {}
 })();
 var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescriptor, r = Object.getOwnPropertyNames, i = Object.getPrototypeOf, a = Object.prototype.hasOwnProperty, o = (e, t, n) => () => {
@@ -6462,6 +6462,7 @@ var Ue = "peach.settings.v1", We = {
 	accessPassword: {
 		confirm: "Confirm access password",
 		current: "Current access password",
+		currentHelp: "Forgot it? Enter the access token instead. Rotate it under Access token below to copy one.",
 		disableWarning: "After you save, any device that can reach Peach can open the collection directly.",
 		enterCurrent: "Enter the current access password.",
 		legacyHelp: "Peach is using a system-generated access token. Set your own password, or turn off sign-in.",
@@ -9780,6 +9781,9 @@ var Ue = "peach.settings.v1", We = {
 		tokenHintDocker: "Enter your access token or select the auth-token file from the secrets directory on your Peach data volume.",
 		tokenHintLocal: "Enter your access token or select the auth-token file in your Peach data directory’s secrets directory.",
 		chooseTokenFile: "Choose token file",
+		forgotPassword: "Forgot the access password",
+		forgotPasswordHelpDocker: "You can also sign in with the access token. It is in the auth-token file in the secrets directory on your Peach data volume, or run the command below in a NAS terminal. Then set a new password in Peach settings → Network → Access password, entering the access token as the current password.",
+		forgotPasswordHelpLocal: "You can also sign in with the access token. It is in the auth-token file in the secrets directory of the Peach data directory on the computer running Peach, or run the command below on that computer. Then set a new password in Peach settings → Network → Access password, entering the access token as the current password.",
 		invalidTokenFile: "Choose the auth-token file from Peach or enter the token manually.",
 		terminalHelp: "Find the token in a terminal",
 		wrongPassword: "Incorrect access password",
@@ -14967,6 +14971,7 @@ var Ue = "peach.settings.v1", We = {
 	accessPassword: {
 		confirm: "确认访问密码",
 		current: "当前访问密码",
+		currentHelp: "忘记了可以填访问口令，在下方「访问口令」更换后即可复制。",
 		disableWarning: "保存后，能连接到 Peach 的设备将直接访问馆藏。",
 		enterCurrent: "请输入当前访问密码",
 		legacyHelp: "当前使用系统生成的访问口令。改设自己的密码，或关闭登录要求。",
@@ -18209,6 +18214,9 @@ var Ue = "peach.settings.v1", We = {
 		tokenHintDocker: "输入访问口令，或选择 Peach 数据卷中 secrets 目录下的 auth-token 文件。",
 		tokenHintLocal: "输入访问口令，或选择 Peach 数据目录中 secrets 目录下的 auth-token 文件。",
 		chooseTokenFile: "选择口令文件",
+		forgotPassword: "忘记访问密码",
+		forgotPasswordHelpDocker: "在框里填访问口令也能登录。口令在 Peach 数据卷 secrets 目录的 auth-token 文件里，也可以在 NAS 终端运行下面的命令查看。登录后到「配置 → 网络与访问 → 访问密码」设新密码，「当前访问密码」同样填访问口令。",
+		forgotPasswordHelpLocal: "在框里填访问口令也能登录。口令在运行 Peach 的电脑上数据目录 secrets 里的 auth-token 文件中，也可以在那台电脑运行下面的命令查看。登录后到「配置 → 网络与访问 → 访问密码」设新密码，「当前访问密码」同样填访问口令。",
 		invalidTokenFile: "请选择 Peach 的 auth-token 文件，或手动输入访问口令。",
 		terminalHelp: "用终端查看口令",
 		wrongPassword: "访问密码不正确",
@@ -42634,25 +42642,26 @@ function Fy({ data: e }) {
 			children: [
 				/* @__PURE__ */ (0, K.jsxs)("div", {
 					className: "flex min-w-0 flex-col gap-2",
-					children: [/* @__PURE__ */ (0, K.jsx)(f0, {
-						id: "login-token",
-						label: V(t ? "shell:login.accessToken" : "shell:shared.accessPassword"),
-						name: "token",
-						type: "password",
-						maxLength: 256,
-						autoComplete: "current-password",
-						autoFocus: e.mode !== "denied",
-						isRequired: !0,
-						...t ? { value: i } : {},
-						isInvalid: n ? !0 : void 0,
-						onChange: (e) => {
-							t && a(e), r("");
-						},
-						hint: n ? /* @__PURE__ */ (0, K.jsx)("span", {
-							role: "alert",
-							children: n
-						}) : t ? V(e.mode === "denied" ? "shell:login.tokenHintDocker" : "shell:login.tokenHintLocal") : void 0
-					}), t ? /* @__PURE__ */ (0, K.jsxs)(K.Fragment, { children: [
+					children: [
+						/* @__PURE__ */ (0, K.jsx)(f0, {
+							id: "login-token",
+							label: V(t ? "shell:login.accessToken" : "shell:shared.accessPassword"),
+							name: "token",
+							type: "password",
+							maxLength: 256,
+							autoComplete: "current-password",
+							autoFocus: e.mode !== "denied",
+							isRequired: !0,
+							value: i,
+							isInvalid: n ? !0 : void 0,
+							onChange: (e) => {
+								a(e), r("");
+							},
+							hint: n ? /* @__PURE__ */ (0, K.jsx)("span", {
+								role: "alert",
+								children: n
+							}) : t ? V(e.mode === "denied" ? "shell:login.tokenHintDocker" : "shell:login.tokenHintLocal") : void 0
+						}),
 						/* @__PURE__ */ (0, K.jsx)("input", {
 							type: "file",
 							hidden: !0,
@@ -42662,21 +42671,39 @@ function Fy({ data: e }) {
 								e.currentTarget.value = "", s(t);
 							}
 						}),
-						/* @__PURE__ */ (0, K.jsx)("div", { children: /* @__PURE__ */ (0, K.jsx)(q, {
+						t ? /* @__PURE__ */ (0, K.jsxs)(K.Fragment, { children: [/* @__PURE__ */ (0, K.jsx)("div", { children: /* @__PURE__ */ (0, K.jsx)(q, {
 							type: "button",
 							size: "small",
 							variant: "secondary",
 							onClick: () => o.current?.click(),
 							children: V("shell:login.chooseTokenFile")
-						}) }),
-						/* @__PURE__ */ (0, K.jsxs)("details", { children: [/* @__PURE__ */ (0, K.jsx)("summary", {
+						}) }), /* @__PURE__ */ (0, K.jsxs)("details", { children: [/* @__PURE__ */ (0, K.jsx)("summary", {
 							className: "cursor-pointer text-body-2-regular text-text-secondary",
 							children: V("shell:login.terminalHelp")
 						}), /* @__PURE__ */ (0, K.jsx)("div", {
 							className: "mt-2",
 							children: /* @__PURE__ */ (0, K.jsx)(ry, { command: e.mode === "denied" ? "docker compose exec peach peach token" : "peach token" })
+						})] })] }) : /* @__PURE__ */ (0, K.jsxs)("details", { children: [/* @__PURE__ */ (0, K.jsx)("summary", {
+							className: "cursor-pointer text-body-2-regular text-text-secondary",
+							children: V("shell:login.forgotPassword")
+						}), /* @__PURE__ */ (0, K.jsxs)("div", {
+							className: "mt-2 flex flex-col gap-2",
+							children: [
+								/* @__PURE__ */ (0, K.jsx)("p", {
+									className: "text-body-2-regular text-text-secondary",
+									children: V(e.docker === "true" ? "shell:login.forgotPasswordHelpDocker" : "shell:login.forgotPasswordHelpLocal")
+								}),
+								/* @__PURE__ */ (0, K.jsx)("div", { children: /* @__PURE__ */ (0, K.jsx)(q, {
+									type: "button",
+									size: "small",
+									variant: "secondary",
+									onClick: () => o.current?.click(),
+									children: V("shell:login.chooseTokenFile")
+								}) }),
+								/* @__PURE__ */ (0, K.jsx)(ry, { command: e.docker === "true" ? "docker compose exec peach peach token" : "peach token" })
+							]
 						})] })
-					] }) : null]
+					]
 				}),
 				/* @__PURE__ */ (0, K.jsx)("input", {
 					type: "hidden",
@@ -62813,4 +62840,4 @@ Lt(), cL();
 var uL = document.getElementById("peach-page"), dL = uL ? lL[uL.dataset.page ?? ""] : void 0;
 uL && dL && (0, Kt.createRoot)(uL).render(/* @__PURE__ */ (0, K.jsx)(e8, { children: /* @__PURE__ */ (0, K.jsx)(dL, { data: { ...uL.dataset } }) }));
 
-//# debugId=1682cde2-630f-4980-97e1-11bc56327dcd
+//# debugId=a7b08fcb-2ac1-4da1-8225-bdee490c0cc6

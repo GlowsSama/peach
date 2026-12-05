@@ -296,6 +296,7 @@
   "accessPassword": {
     "confirm": "Confirm access password",
     "current": "Current access password",
+    "currentHelp": "Forgot it? Enter the access token instead. Rotate it under Access token below to copy one.",
     "disableWarning": "After you save, any device that can reach Peach can open the collection directly.",
     "enterCurrent": "Enter the current access password.",
     "legacyHelp": "Peach is using a system-generated access token. Set your own password, or turn off sign-in.",
