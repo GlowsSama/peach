@@ -185,8 +185,11 @@ def cache_path(root: Path, kind: str, key: str) -> Path:
     return root / kind / f"{digest}.img"
 
 
-def avatar_cache_key(*, provider='', ref='', service='', id='') -> str:
-    return f'mirror:{provider}:{ref}' if provider else f'official:{service}:{id}'
+def avatar_cache_key(*, provider='', ref='', service='', id='', target='') -> str:
+    """头像缓存键；资料里给出的真实地址变化时，XChina/Pornhub 不再命中旧图。"""
+    if provider:
+        return f'mirror:{provider}:{ref}:{target}' if target else f'mirror:{provider}:{ref}'
+    return f'official:{service}:{id}'
 
 
 def cached_avatar_urls(root: Path, urls) -> list[str]:

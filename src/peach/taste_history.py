@@ -1204,6 +1204,12 @@ def _taste_category_scores(rows: list[dict[str, object]]) -> Counter[str]:
     return scores
 
 
+def _tag_items(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    """口味总结里「Peach 偏好」那条的结构化标签：名字加 Peach 里看过或评过的作品数，页面逐个画成可点的标签。
+    `text` 仍是拼好的一句，给还不认 `items` 的前端兜底。"""
+    return [{"name": str(row["name"]), "count": int(row["peach_items"])} for row in rows]
+
+
 def _taste_analysis(
     history: dict[str, object],
     peach: dict[str, object],
@@ -1238,15 +1244,15 @@ def _taste_analysis(
     else:
         headline = phrase_fields("headline", code="taste.headline.notEnough")
 
-    def point(code: str, items: list) -> dict:
+    def point(code: str, names: list, **extra: object) -> dict:
         return {**phrase_fields("label", code=code),
-                **phrase_fields("text", code="taste.items", params={"items": items})}
+                **phrase_fields("text", code="taste.items", params={"items": names}), **extra}
 
     points: list[dict[str, object]] = []
     if browser_names:
         points.append(point("taste.point.browsing", [category_phrase(name) for name in browser_names[:3]]))
     if peach_names:
-        points.append(point("taste.point.peach", peach_names))
+        points.append(point("taste.point.peach", peach_names, items=_tag_items(peach_tags[:5])))
     if shared:
         points.append(point("taste.point.shared", [category_phrase(name) for name in shared]))
     elif browser_only:

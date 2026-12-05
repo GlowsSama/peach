@@ -1,8 +1,8 @@
 """每个发布版本给使用者看的更新公告；不是变更日志的副本。
 
 一版一条，只写使用者需要知道的：新入口、更新后自动进行的事、需要自己动手的事。每条说明一句短话；
-修复与完整清单留给 Release 页的变更日志。`features` 同时是 Release 正文开头的重点（`scripts/changelog.py`
-的 `highlights()`），旧版本检查更新时只显示这一组。
+修复与完整清单留给 Release 页的变更日志。`features` 也会列入 Release 正文的重点（`scripts/changelog.py`
+的 `highlights()`）。发布说明中的重要修复独立选入重点，应用检查更新时显示这一组。
 
 放哪些条目（0.58.0 起由 `tests/test_release_updates.py` 检查）：
 - `features` 只放使用者一打开就能明显感知的变化：新入口、默认行为变了、换了用法。修复、提速、内部改进、
@@ -52,11 +52,51 @@ ICON_MEANINGS = {
     "sparkle": "generic new feature (retired)",
     "translate": "interface language",
     "download": "downloads and intake",
+    "assistant": "AI assistant and AI-assisted library work",
+    "feedback": "in-app feedback and issue reporting",
+    "notifications": "notifications and reminders",
 }
 #: 说不清含义的泛用图标，`RULES_SINCE` 起不再使用。
 GENERIC_ICONS = frozenset({"sparkle"})
 
 NOTICES: dict[str, dict] = {
+    "0.64.0": {
+        "level": "notice",
+        "features": [
+            {"id": "notifications", "refs": ["#905"], "icon": "notifications"},
+            {"id": "smaller-updates", "refs": ["#911"], "icon": "refresh",
+             "platforms": ["windows+standalone", "macos+standalone"]},
+            {"id": "online-tag-controls", "icon": "filter", "route": "/jav"},
+            {"id": "toolbar-order", "icon": "reorder", "route": "/settings/appearance"},
+        ],
+    },
+    "0.63.0": {
+        "level": "notice",
+        "features": [
+            {"id": "library-ai", "refs": ["#393"], "icon": "assistant", "route": "/settings/ai"},
+            {"id": "file-management", "refs": ["#376"], "icon": "library"},
+            {"id": "in-app-feedback", "refs": ["#882", "#885"], "icon": "feedback"},
+            {"id": "list-search", "refs": ["#880"], "icon": "filter", "route": "/jav"},
+        ],
+    },
+    "0.62.0": {
+        "level": "notice",
+        "features": [
+            {"id": "qbittorrent-intake", "refs": ["#240"], "icon": "download",
+             "route": "/settings/downloads"},
+            {"id": "server-media-browse", "refs": ["#376"], "icon": "server"},
+            {"id": "drag-to-select", "refs": ["#855"], "icon": "select", "route": "/"},
+        ],
+    },
+    "0.61.0": {
+        "level": "notice",
+        "features": [
+            {"id": "library-folder-scan", "refs": ["#822"], "icon": "library",
+             "route": "/data-cleanup"},
+            {"id": "western-metadata-sources", "refs": ["#824"], "icon": "switch",
+             "route": "/sources"},
+        ],
+    },
     "0.60.0": {
         "level": "notice",
         "features": [

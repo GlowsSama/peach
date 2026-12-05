@@ -13,8 +13,10 @@ import threading
 import unittest
 from contextlib import closing
 from pathlib import Path, PureWindowsPath
+from types import SimpleNamespace
 from unittest.mock import patch
 
+from peach import background_issues, web_downloads
 from peach import downloads as dl
 from peach import interface_text
 from peach import push_discovery as push
@@ -366,6 +368,7 @@ class SubmitTests(_Deployment):
 class PollingTests(_Deployment):
     def test_the_poll_interval_backs_off_and_caps(self):
         self.assertEqual([dl.poll_delay(n) for n in (0, 1, 2, 6, 40)], [10, 30, 60, 900, 900])
+        self.assertEqual(dl.poll_delay(40, ceiling=dl.LOCAL_POLL_CEILING), 60)
         task_id = self.submit()["task"]["id"]
         for _ in range(4):
             self.tick(dl.POLL_DELAYS[-1])
@@ -385,14 +388,26 @@ class PollingTests(_Deployment):
 
     def test_a_network_blip_reason_lasts_only_until_the_next_good_poll(self):
         task_id = self.submit()["task"]["id"]
+        contract = SimpleNamespace(downloads=self.service)
+        issues = background_issues.IssueLog()
+
+        def recovery_state():
+            notices = issues.collect(None, contract, None, (background_issues._downloads,))
+            waiting = web_downloads.q_downloads(contract, {"reconciliation": "1"})
+            return [row["href"] for row in notices], [task["id"] for task in waiting["tasks"]]
+
+        self.assertEqual(recovery_state(), ([], []))
         self.provider.statuses = [unreachable(), dl.RemoteStatus(dl.MISSING)]
         self.tick(10)
         task = self.service.store.get(task_id)
         self.assertEqual((task.state, task.failure, task.failure_detail), (dl.SUBMITTED, None, UNREACHABLE))
+        self.assertEqual(recovery_state(), (["/tasks?downloads=reconciliation#cloudDownloads"], [task_id]))
         # 远端列表里暂时没有、还在宽限期里：这一次查通了，上一次的连不上不再是现状。
         self.tick(30)
         task = self.service.store.get(task_id)
         self.assertEqual((task.state, task.failure_detail), (dl.SUBMITTED, None))
+        self.assertEqual(recovery_state(), ([], []))
+        self.assertEqual(web_downloads.q_downloads(contract, {})["tasks"][0]["id"], task_id)
 
     def test_a_failure_reported_without_remote_text_keeps_the_channel_reason(self):
         task_id = self.submit()["task"]["id"]
@@ -723,7 +738,8 @@ class SettingsTests(_Deployment):
         loaded = self.service.settings.load()
         self.assertEqual(loaded.payload(), stored)
         self.assertIn("端口", loaded.problems[0])
-        self.assertEqual(dl.problem_codes(loaded.problems), [{"code": "errors.downloads.addressPortInvalidIpv6", "params": {}}])
+        self.assertEqual(dl.problem_codes(loaded.problems),
+                         [{"code": "errors.downloads.addressPortInvalidIpv6", "params": {"label": "CloudDrive2"}}])
         self.assertEqual(path.read_bytes(), payload)
         corrected = self.service.settings.save({**stored, "clouddrive_address": "localhost:19798"}, None)
         self.assertEqual(corrected.problems, ())
@@ -811,6 +827,36 @@ class SettingsTests(_Deployment):
         last = self.service.snapshot(2, before_id=second["next_before_id"])
         self.assertEqual([row["id"] for row in last["tasks"]], [1])
         self.assertFalse(last["has_more"])
+
+    def test_reconciliation_list_and_pages_contain_only_tracked_tasks_with_errors(self):
+        for number, (state, detail) in enumerate([(dl.SUBMITTED, "timeout"), (dl.FAILED, "failed"),
+                                                  (dl.REMOTE_RUNNING, None), (dl.REMOTE_DONE, "network")]):
+            self.service.store.save(dl.DownloadTask(
+                id=0, info_hash=f"{number:040x}", provider="115", source_uri=MAGNET,
+                display_name=f"file-{number}", target="/cloud", state=state, failure_detail=detail))
+        first = self.service.snapshot(1, reconciliation=True)
+        self.assertEqual((first["total"], first["tasks"][0]["id"]), (2, 4))
+        self.assertEqual(self.service.snapshot(1, page=2, reconciliation=True)["tasks"][0]["id"], 1)
+        self.assertEqual(self.service.snapshot(q="file-0", reconciliation=True)["total"], 1)
+        self.assertEqual(self.service.snapshot(q="file-1", reconciliation=True)["total"], 0)
+
+    def test_snapshot_search_matches_code_title_and_names_and_pages_within_the_matches(self):
+        for number, (name, code, title) in enumerate([
+                ("ABC-123 1080p", "ABC-123", "示例作品"), ("random_file", "XYZ-900", "另一部"),
+                ("abc-123 字幕", "ABC-123", ""), ("100%_off", None, None), ("plain", None, None)]):
+            self.service.store.save(dl.DownloadTask(
+                id=0, info_hash=f"{number:040x}", provider="115", source_uri=MAGNET,
+                display_name=name, target="/cloud", state=dl.SUBMITTED, code=code, title=title))
+        found = self.service.snapshot(1, q=" abc-123 ")
+        self.assertEqual((found["total"], [row["id"] for row in found["tasks"]], found["has_more"]), (2, [3], True))
+        older = self.service.snapshot(1, before_id=found["next_before_id"], q="abc-123")
+        self.assertEqual(([row["id"] for row in older["tasks"]], older["has_more"]), ([1], False))
+        self.assertEqual([row["id"] for row in self.service.snapshot(q="另一部")["tasks"]], [2])
+        # `%` 与 `_` 是文件名里的普通字符，不当通配符。
+        self.assertEqual([row["id"] for row in self.service.snapshot(q="0%_o")["tasks"]], [4])
+        self.assertEqual(self.service.snapshot(q="_")["total"], 2)
+        self.assertEqual(self.service.snapshot(q="没有这一条")["total"], 0)
+        self.assertEqual(self.service.snapshot()["total"], 5)
 
 
 class CredentialSaveTests(unittest.TestCase):

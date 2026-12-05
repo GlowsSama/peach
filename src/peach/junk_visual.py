@@ -1,4 +1,7 @@
-"""九宫格的逐帧推广证据与本机派生缓存；识别仅在后台任务执行。"""
+"""九宫格的逐帧推广证据与本机派生缓存；识别仅在后台任务执行。
+
+二维码与文字识别不进列表请求的同步评分：识别依赖平台引擎，读图或识字失败会连带复核队列出错。
+"""
 from __future__ import annotations
 
 from contextlib import closing
@@ -56,7 +59,7 @@ def current(row, entry) -> bool:
         return False
 
 
-def read(database, asset_id=None) -> dict[int, dict]:
+def read(database, asset_id=None, *, verdict=None) -> dict[int, dict]:
     path = cache_path(database)
     if not path.is_file():
         return {}
@@ -65,6 +68,9 @@ def read(database, asset_id=None) -> dict[int, dict]:
     if asset_id is not None:
         query += ' WHERE asset_id=?'
         values = (asset_id,)
+    elif verdict is not None:
+        query += ' WHERE verdict=?'
+        values = (verdict,)
     else:
         query += " WHERE verdict IN ('candidate','intro_only')"
     try:

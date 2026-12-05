@@ -3,9 +3,9 @@
 - 取证日期：2026-10-26
 - 取证通道：Python HTTPX 直接读取公开 HTML；未使用 Cookie、账号或浏览器脚本。
 - 用途：Cosplayer 分类追更、分类分页、作品详情字段与图集顺序。
-- 登记边界：本文件是人工取证笔记，不是上游原文快照。robots.txt 原文另存为
-  [`upstream/cosplaytele-robots.txt`](upstream/cosplaytele-robots.txt)，索引见
-  [`docs/reference-sources.json`](../reference-sources.json) 的 `cosplaytele-robots`。
+- 登记边界：本文件是人工取证笔记，不是上游原文快照。robots.txt 原文只在本机数据目录
+  缓存，索引见 [`docs/reference-sources.json`](../reference-sources.json) 的
+  `cosplaytele-robots`。
 
 以下结论均为 **实测**，日期与 SHA-256 只标识当次公开响应。分类和作品页包含动态推荐、
 懒加载及随作品变化的图集，整页哈希不是长期内容版本。

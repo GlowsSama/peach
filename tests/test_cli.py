@@ -21,6 +21,7 @@ from pathlib import Path, PureWindowsPath
 from unittest import mock
 
 from peach import cli, onboarding, settings_file
+from peach.interface_text import cli as cli_text
 from peach.migrations import plan, upgrade
 from support.ledger import fresh_ledger
 
@@ -295,7 +296,7 @@ class InitCommandTests(unittest.TestCase):
         code, output = self._init("--from-existing", "--force")
         self.assertEqual(code, 0)
         self.assertIn("media.mounts", output)      # 原始错误里的升级提示
-        self.assertIn("没有**继承", output)
+        self.assertIn(cli_text("init.brokenRebuilt"), output)
         loaded = settings_file.load_config(environ={"PEACH_DATA_ROOT": str(self.root)})
         self.assertEqual(loaded.mounts, {})
 
@@ -797,6 +798,15 @@ class PackagedEntryTests(unittest.TestCase):
         self.assertIn("status", subcommands)
         self.assertEqual(subcommands, self.entry.cli_commands())
 
+    def test_packaged_help_lists_cli_subcommands(self):
+        for flag in ("-h", "--help"):
+            with self.subTest(flag=flag), mock.patch.object(self.entry, "_prepare_console"), \
+                    mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+                with self.assertRaises(SystemExit) as result:
+                    self.entry.main(["Peach.exe", flag])
+                self.assertEqual(result.exception.code, 0)
+                self.assertIn("ledger-sync", output.getvalue())
+
     def test_windows_redirected_console_accepts_chinese_startup_messages(self):
         output = io.BytesIO()
         stream = io.TextIOWrapper(output, encoding="cp1252", newline="\n")
@@ -831,6 +841,40 @@ class PackagedEntryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AiConfigureCommandTests(unittest.TestCase):
+    def test_hidden_terminal_key_is_available_to_the_web_settings(self):
+        from types import SimpleNamespace
+
+        from peach.ai_credentials import read_key, store_for
+        from peach.web_ai_library import connections
+
+        key = 'test-key-that-must-stay-private'
+        with tempfile.TemporaryDirectory() as directory:
+            config = settings_file.load_config(environ={'PEACH_DATA_ROOT': directory})
+            state = SimpleNamespace(settings=SimpleNamespace(secrets_root=config.directory('secrets')))
+            with mock.patch('peach.settings_file.active', return_value=config), \
+                    mock.patch('getpass.getpass', return_value=key) as prompt, \
+                    redirect_stdout(io.StringIO()) as output:
+                code = cli.main(['ai-configure', 'openai', 'gpt-5.4-mini'])
+            self.assertEqual(code, 0)
+            prompt.assert_called_once()
+            self.assertNotIn(key, output.getvalue())
+            self.assertEqual(read_key(store_for(state).load('openai').values), key)
+            provider = next(row for row in connections(state)['providers'] if row['id'] == 'openai')
+            self.assertEqual((provider['configured'], provider['model']), (True, 'gpt-5.4-mini'))
+            self.assertNotIn(key, str(provider))
+
+    def test_an_unavailable_hidden_prompt_leaves_the_existing_key_in_place(self):
+        import getpass
+
+        with mock.patch('getpass.getpass', side_effect=getpass.GetPassWarning), \
+                mock.patch('peach.ai_connections.save_connection') as save, \
+                mock.patch('sys.stderr', new=io.StringIO()):
+            code = cli.main(['ai-configure', 'openai', 'gpt-5.4-mini'])
+        self.assertEqual(code, 1)
+        save.assert_not_called()
 
 
 class SourceChecksCliTests(unittest.TestCase):
