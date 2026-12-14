@@ -347,8 +347,10 @@ ADR 是历史记录：合入后正文保持原样，后来的变化由新的 ADR
 | [0110](0110-recommended-diagnostics-choice.md) | 技术诊断共用推荐选项 | 已采纳 | 版本统计与错误诊断共用一个默认勾选的「推荐」开关，用户可以关闭。 | 修订 0109 |
 | [0112](0112-complete-library-sharing.md) | 明确同意的完整馆藏与口味明细 | 已采纳 | 完整馆藏与口味明细的分享默认关闭，需要单独预览并明确同意。 | 被 0175 修订 |
 | [0113](0113-population-library-projection.md) | 面向群体分析的馆藏投影 | 已采纳 | 群体研究只接收由规范编号和用户信号组成的馆藏投影，不收逐作品完整资料。 | — |
-| [0132](0132-diagnostics-counts-via-logs-and-sessions.md) | 技术诊断的计数改走日志与会话 | 已采纳 | 版本统计改发日志与会话汇总，故障按机器与诊断键只上传一次错误事件。 | 修订 0109 |
-| [0157](0157-diagnostic-instances-and-research-receipts.md) | 随机诊断实例与研究快照回执 | 已采纳 | 诊断使用随机生成的实例标识，研究快照发送后有回执。 | — |
+| [0132](0132-diagnostics-counts-via-logs-and-sessions.md) | 技术诊断的计数改走日志与会话 | 已采纳 | 版本统计改发日志与会话汇总，故障按机器与诊断键只上传一次错误事件。 | 修订 0109；被 0191 修订 |
+| [0157](0157-diagnostic-instances-and-research-receipts.md) | 随机诊断实例与研究快照回执 | 已采纳 | 诊断使用随机生成的实例标识，研究快照发送后有回执。 | 被 0192 修订 |
 | [0158](0158-environment-conditions-are-counted.md) | 环境条件只计数，不发定位事件 | 已采纳 | 磁盘满、权限不足这类环境条件只计数，不上传定位事件。 | — |
 | [0173](0173-public-metadata-contributions.md) | 公共资料贡献经独立同意与复核后进入种子 | 已采纳 | 公开资料贡献需要单独同意并经复核后才进入种子。 | 被 0175 修订 |
 | [0175](0175-community-sharing-participation.md) | 共建计划使用一个参与入口 | 已采纳 | 馆藏研究与公开资料贡献合并成一个「共建计划」参与开关，技术诊断单独设置。 | 修订 0112、0173 |
+| [0191](0191-diagnostic-counts-not-flushed-on-exit.md) | 退出时不提前提交诊断计数 | 已采纳 | 退出时计数只落盘，托盘补拉起不来的服务时逐次推迟。 | 修订 0132 |
+| [0192](0192-diagnostic-geo-kept-to-subdivision.md) | 诊断地理信息保留到省份 | 已采纳 | 接收端只移除城市，保留国家与省份，不保存 IP。 | 修订 0157 |

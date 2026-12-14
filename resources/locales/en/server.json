@@ -166,6 +166,27 @@
     }
   },
   "releaseNotes": {
+    "v0-65-0": {
+      "headline": "BT downloads, segmented playback, and duplicate cleanup",
+      "items": {
+        "bt-downloads": {
+          "title": "Send magnets to a BT client",
+          "body": "Connect Transmission or aria2 to track downloads through import and keep files seeding"
+        },
+        "segmented-playback": {
+          "title": "Compatible playback starts sooner",
+          "body": "When the full MP4 isn't ready yet, compatible playback starts in segments"
+        },
+        "keep-duplicate": {
+          "title": "Choose which duplicate to keep",
+          "body": "Pick the file to keep in a duplicate group and move the others to trash"
+        },
+        "macos-background-updates": {
+          "title": "macOS downloads updates in the background",
+          "body": "Updates download in the background and install after you confirm and tasks finish saving"
+        }
+      }
+    },
     "v0-54-0": {
       "headline": "JAV new releases and faster SMB scans",
       "items": {
@@ -2399,6 +2420,7 @@
       "dataInsideProgram": "The data directory is inside the program directory, so it can't be replaced automatically",
       "databaseRestoreCheckFailed": "Database restore check failed",
       "databaseUpgradeFailed": "Database update failed",
+      "diskFull": "The disk holding {{path}} is full. The update stopped and its unfinished download was removed; free up space, then update again",
       "expandedTooLarge": "The update package is too large when extracted",
       "inAppUnsupported": "This installation doesn't support in-app updates. Download the new version from the release page.",
       "invalidPath": "The update package contains an invalid path",
@@ -2406,6 +2428,7 @@
       "invalidUpdateDirectory": "The update directory is invalid",
       "missingChecksum": "{{label}} is missing SHA-256 checksum information",
       "newVersionNotReady": "The new version didn't become ready",
+      "notEnoughSpace": "The disk holding {{path}} has {{free}} free; downloading and preparing this update needs about {{needed}}. After you free up space, update manually or let automatic download try again at the next check",
       "notReady": "The update isn't ready yet",
       "notStandalone": "The update package isn't the standalone Windows version",
       "pathConflict": "The update package has duplicate or out-of-bounds paths",
